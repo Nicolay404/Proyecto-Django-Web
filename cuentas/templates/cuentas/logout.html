@@ -1,0 +1,30 @@
+{% extends "cuentas/base.html" %}
+
+{% block title %}Sesión Cerrada{% endblock %}
+
+{% block content %}
+<style>
+    /* El estilo del body es manejado por base.html */
+
+    /* Animación más suave */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px);}
+        to { opacity: 1; transform: translateY(0);}
+    }
+    
+    .logout-card {
+        animation: fadeIn 0.8s ease;
+    }
+
+    .logout-card p {
+        margin-top: 1rem;
+    }
+</style>
+
+<div class="logout-card themed-card">
+    <h2 class="lang-key" data-lang-key="logout_title">¡Sesión Finalizada!</h2>
+    <p class="lead lang-key" data-lang-key="logout_msg">Has cerrado tu sesión de forma segura.</p>
+    <hr style="border-color: var(--card-border); opacity: 0.5; margin: 1.5rem 0;">
+    <a href="{% url 'login' %}" class="btn btn-theme lang-key" data-lang-key="login_again_btn">Iniciar Sesión de Nuevo</a>
+</div>
+{% endblock %}

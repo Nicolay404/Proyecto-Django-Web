@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Cuentas{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* ---------------------------------------------------- */
+        /* 1. VARIABLES GLOBALES (Modo Oscuro por defecto)      */
+        /* ---------------------------------------------------- */
+        :root {
+            /* Fondo */
+            --bg-primary: #0d1a21;
+            --bg-secondary: #173540;
+            /* Variables RGB para Glassmorphism avanzado (para el footer) */
+            --bg-primary-r: 13; --bg-primary-g: 26; --bg-primary-b: 33;
+            /* Texto */
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            /* Glassmorphism */
+            --card-glass: rgba(255, 255, 255, 0.07);
+            --card-border: rgba(255, 255, 255, 0.15);
+            /* Sombra: Ajustado para mayor brillo interno */
+            --shadow-color: rgba(0, 0, 0, 0.4);
+            --shadow-hover: rgba(0, 0, 0, 0.5);
+            /* CTA (Apple Blue) */
+            --apple-blue: #007aff;
+            --apple-blue-hover: #006ddc;
+        }
+
+        /* ---------------------------------------------------- */
+        /* 2. VARIABLES MODO CLARO (Sobreescribe los valores)   */
+        /* ---------------------------------------------------- */
+        body.light-mode {
+            /* Fondo */
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #f0f2f5;
+            /* Variables RGB para Glassmorphism avanzado */
+            --bg-primary-r: 248; --bg-primary-g: 249; --bg-primary-b: 250;
+            /* Texto */
+            --text-primary: #1c1c1e;
+            --text-secondary: #636366;
+            /* Glassmorphism */
+            --card-glass: rgba(255, 255, 255, 0.9);
+            --card-border: rgba(0, 0, 0, 0.1);
+            /* Sombra */
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --shadow-hover: rgba(0, 0, 0, 0.2);
+        }
+
+        /* ---------------------------------------------------- */
+        /* 3. ESTILOS BASE Y ANIMACIÓN DE FONDO                 */
+        /* ---------------------------------------------------- */
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            transition: background 0.5s ease, color 0.5s ease;
+            min-height: 100vh;
+            padding-bottom: 70px; 
+            position: relative; /* Para las animaciones de fondo */
+            overflow-x: hidden; /* Evita scroll horizontal por animaciones */
+        }
+
+        /* Estilos para las partículas/blobs de fondo */
+        .blob-item {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: var(--apple-blue);
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.1;
+            z-index: -1; /* Detrás de todo el contenido */
+            animation: moveBlob 20s infinite alternate ease-in-out;
+        }
+
+        .blob-1 { top: 10%; left: 5%; transform: scale(0.8); animation-delay: 0s; }
+        .blob-2 { bottom: 15%; right: 10%; transform: scale(1.2); animation-delay: 5s; }
+        .blob-3 { top: 70%; left: 40%; transform: scale(0.9); animation-delay: 10s; }
+
+        @keyframes moveBlob {
+            0% { transform: translate(0, 0) scale(0.8); }
+            50% { transform: translate(50px, -50px) scale(1.1); }
+            100% { transform: translate(-30px, 20px) scale(0.9); }
+        }
+
+        /* Nav Bar Minimalista y Temática (Liquid Glass) */
+        .navbar {
+            background-color: transparent !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 1rem 0;
+            transition: all 0.5s ease;
+        }
+        
+        .navbar-brand {
+            color: var(--text-primary) !important;
+            font-weight: 600;
+        }
+        
+        /* Botones de Icono en el Navbar */
+        .nav-icon-btn {
+            cursor: pointer;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+            line-height: 1;
+            margin-left: 10px;
+        }
+
+        .nav-icon-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* ---------------------------------------------------- */
+        /* 4. ESTILOS DE TARJETA Y COMPONENTES (Premium)        */
+        /* ---------------------------------------------------- */
+        .themed-card {
+            background: var(--card-glass); 
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            padding: 3rem;
+            border-radius: 20px;
+            /* Borde brillante interno simulado */
+            box-shadow: 
+                inset 0 0 10px rgba(255, 255, 255, 0.1), /* Brillo interior */
+                0 15px 30px var(--shadow-color); /* Sombra exterior */
+            border: 1px solid var(--card-border); 
+            transition: all 0.3s ease;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .themed-card h2, .themed-card h4 {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .themed-card p {
+            color: var(--text-secondary);
+        }
+        
+        /* Botones de acción (CTA) */
+        .btn-theme {
+            background-color: var(--apple-blue);
+            color: white;
+            border-radius: 10px;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-theme:hover {
+            background-color: var(--apple-blue-hover);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 122, 255, 0.4);
+        }
+        
+        /* Efecto 'Aplastamiento' (Squash) al hacer click */
+        .btn-theme:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 5px rgba(0, 122, 255, 0.6);
+        }
+
+        /* Separador de Gradiente (reemplazamos el hr simple) */
+        .gradient-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent 0%, var(--card-border) 50%, transparent 100%);
+            border: none;
+            margin: 1.5rem 0;
+            opacity: 1;
+        }
+
+        /* ---------------------------------------------------- */
+        /* 5. ESTILOS DEL PIE DE PÁGINA (Footer)                */
+        /* ---------------------------------------------------- */
+        .app-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 0;
+            
+            /* Usamos variables RGB para fondo Glassmorphism */
+            background: rgba(var(--bg-primary-r), var(--bg-primary-g), var(--bg-primary-b), 0.7); 
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-top: 1px solid var(--card-border);
+            
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            z-index: 1000;
+        }
+
+    </style>
+</head>
+<body class="dark-mode">
+    
+    <div class="blob-item blob-1"></div>
+    <div class="blob-item blob-2"></div>
+    <div class="blob-item blob-3"></div>
+
+    <nav class="navbar fixed-top">
+        <div class="container d-flex justify-content-between">
+            <a class="navbar-brand lang-key" data-lang-key="system_name" href="{% url 'login' %}">Sistema de Cuentas</a>
+            <div class="d-flex align-items-center">
+                <button id="theme-toggle" title="Cambiar Tema" class="nav-icon-btn bi bi-sun-fill"></button>
+                <button id="lang-toggle" title="Change Language" class="nav-icon-btn lang-key" data-lang-key="lang_btn">EN</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh; padding-top: 56px;">
+        {% block content %}
+        {% endblock %}
+    </div>
+    
+    <footer class="app-footer">
+        <div class="container">
+            <span class="lang-key" data-lang-key="footer_text">
+                &copy; {% now "Y" %} Sistema de Cuentas. Todos los derechos reservados.
+            </span>
+        </div>
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ----------------------------------------------------
+        // 1. DICCIONARIO DE TRADUCCIÓN
+        // ----------------------------------------------------
+        const translations = {
+            'es': {
+                'system_name': 'Sistema de Cuentas',
+                'login_title': 'Iniciar Sesión',
+                'username_label': 'Usuario',
+                'username_ph': 'Tu nombre de usuario',
+                'password_label': 'Contraseña',
+                'password_ph': 'Tu contraseña secreta',
+                'login_btn': 'Entrar',
+                'welcome_title': '¡Bienvenido,', 
+                'welcome_msg': 'Has iniciado sesión exitosamente en el sistema.',
+                'logout_link': 'Cerrar Sesión',
+                'logout_title': '¡Sesión Finalizada!',
+                'logout_msg': 'Has cerrado tu sesión de forma segura.',
+                'login_again_btn': 'Iniciar Sesión de Nuevo',
+                'lang_btn': 'ES',
+                'lang_title': 'Cambiar Idioma a Inglés',
+                'footer_text': '© {% now "Y" %} Sistema de Cuentas. Todos los derechos reservados.',
+                // Nuevos para Bienvenida
+                'session_status': 'Estado de Sesión',
+                'last_login': 'Último inicio:',
+                'current_device': 'Dispositivo:',
+                'logged_in_at': 'Recién ahora' // Placeholder
+            },
+            'en': {
+                'system_name': 'Account System',
+                'login_title': 'Sign In',
+                'username_label': 'Username',
+                'username_ph': 'Your username',
+                'password_label': 'Password',
+                'password_ph': 'Your secret password',
+                'login_btn': 'Sign In',
+                'welcome_title': 'Welcome,',
+                'welcome_msg': 'You have successfully logged into the system.',
+                'logout_link': 'Sign Out',
+                'logout_title': 'Session Ended!',
+                'logout_msg': 'You have securely logged out of your session.',
+                'login_again_btn': 'Sign In Again',
+                'lang_btn': 'EN',
+                'lang_title': 'Switch Language to Spanish',
+                'footer_text': '© {% now "Y" %} Account System. All rights reserved.',
+                // Nuevos para Bienvenida
+                'session_status': 'Session Status',
+                'last_login': 'Last login:',
+                'current_device': 'Device:',
+                'logged_in_at': 'Just now'
+            }
+        };
+
+        // ----------------------------------------------------
+        // LÓGICA DE TEMAS (Dark/Light Mode)
+        // ----------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggleButton = document.getElementById('theme-toggle');
+            const langToggleButton = document.getElementById('lang-toggle');
+            const body = document.body;
+            
+            function applyTheme(theme) {
+                if (theme === 'light') {
+                    body.classList.replace('dark-mode', 'light-mode');
+                    themeToggleButton.classList.replace('bi-moon-fill', 'bi-sun-fill');
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    body.classList.replace('light-mode', 'dark-mode');
+                    themeToggleButton.classList.replace('bi-sun-fill', 'bi-moon-fill');
+                    localStorage.setItem('theme', 'dark');
+                }
+            }
+
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            applyTheme(savedTheme);
+
+            themeToggleButton.addEventListener('click', () => {
+                const currentTheme = body.classList.contains('dark-mode') ? 'dark' : 'light';
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                applyTheme(newTheme);
+            });
+            
+            // ----------------------------------------------------
+            // LÓGICA DE IDIOMAS (i18n)
+            // ----------------------------------------------------
+            const savedLang = localStorage.getItem('lang') || 'es';
+
+            function applyLanguage(lang) {
+                const langData = translations[lang];
+                
+                document.querySelectorAll('.lang-key').forEach(el => {
+                    const key = el.getAttribute('data-lang-key');
+                    const translation = langData[key];
+                    
+                    if (translation) {
+                        if (el.tagName === 'INPUT' || el.tagName === 'BUTTON') {
+                            if (el.placeholder !== undefined) el.placeholder = translation;
+                            if (key === 'lang_btn') {
+                                el.textContent = lang.toUpperCase();
+                                el.title = lang === 'es' ? translations['en']['lang_title'] : translations['es']['lang_title'];
+                            } else if (el.tagName === 'BUTTON') {
+                                el.textContent = translation;
+                            }
+                        } else {
+                            // Actualizar el texto del elemento (incluido el footer)
+                            el.textContent = translation.replace(/{% now "Y" %}/g, new Date().getFullYear());
+                        }
+                    }
+                });
+
+                localStorage.setItem('lang', lang);
+                document.documentElement.lang = lang;
+            }
+
+            applyLanguage(savedLang);
+
+            langToggleButton.addEventListener('click', () => {
+                const currentLang = localStorage.getItem('lang') || 'es';
+                const newLang = currentLang === 'es' ? 'en' : 'es';
+                applyLanguage(newLang);
+            });
+            
+            // Exportar funciones y datos necesarios para otras páginas
+            window.applyLanguage = applyLanguage;
+            window.translations = translations;
+            
+            // ----------------------------------------------------
+            // LÓGICA DE BIENVENIDA ESPECÍFICA
+            // ----------------------------------------------------
+            window.updateWelcomeMessage = function(username) {
+                const currentLang = localStorage.getItem('lang') || 'es';
+                const messageKey = translations[currentLang]['welcome_title'];
+                const welcomeEl = document.getElementById('welcome-message');
+                if (welcomeEl) {
+                   welcomeEl.textContent = messageKey + ' ' + username + '!';
+                }
+            };
+        });
+    </script>
+</body>
+</html>

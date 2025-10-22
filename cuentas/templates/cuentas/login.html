@@ -1,0 +1,180 @@
+{% extends "cuentas/base.html" %}
+
+{% block title %}Iniciar Sesión - Minimalista{% endblock %}
+
+{% block content %}
+<style>
+    /* Ocultar elementos irrelevantes para un look minimalista */
+    #sidebar { display: none !important; }
+    .container { padding: 0; }
+
+    /* 1. Tarjeta de Login (Liquid Glass / Glassmorphism) */
+    .login-card {
+        background: var(--card-glass); 
+        backdrop-filter: blur(25px) saturate(200%);
+        -webkit-backdrop-filter: blur(25px) saturate(200%);
+        padding: 2.5rem;
+        border-radius: 20px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        max-width: 360px; 
+        width: 100%;
+        text-align: left;
+        
+        /* HEREDA EL BOX-SHADOW MEJORADO DE BASE.HTML */
+    }
+
+    .login-card:hover {
+        transform: translateY(-5px); 
+        box-shadow: 0 20px 40px var(--shadow-hover);
+    }
+    
+    .login-card h2 {
+        color: var(--text-primary);
+        font-weight: 700;
+        font-size: 2rem;
+        margin-bottom: 2rem; 
+        text-align: center;
+    }
+
+    /* 2. Estilo de los campos de formulario con Ripple Effect */
+    .form-group-input {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        color: var(--text-secondary); 
+        font-weight: 500;
+        display: block; 
+        margin-bottom: 0.3rem;
+        font-size: 0.9rem;
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.1); 
+        border: 1px solid var(--card-border);
+        border-radius: 8px; 
+        color: var(--text-primary); 
+        padding: 0.9rem 1.25rem;
+        width: 100%;
+        box-sizing: border-box;
+        position: relative; /* Para el ::before del ripple */
+        z-index: 1; /* Asegura que esté sobre el ::before */
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    
+    /* Ripple Effect */
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.2); 
+        border-color: var(--apple-blue);
+        box-shadow: none; /* Desactivamos el shadow predeterminado de Bootstrap */
+        outline: none;
+    }
+
+    .form-control:focus::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: var(--apple-blue);
+        border-radius: 50%;
+        opacity: 0;
+        transform: translate(-50%, -50%);
+        animation: ripple-pulse 0.6s ease-out;
+        z-index: -1;
+    }
+
+    @keyframes ripple-pulse {
+        0% { width: 0; height: 0; opacity: 0.2; }
+        100% { width: 300%; height: 300%; opacity: 0; }
+    }
+
+    .form-control::placeholder {
+        color: var(--text-secondary);
+        opacity: 0.7;
+    }
+
+    /* Ajustes específicos para el campo de contraseña */
+    .form-group-password {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+    
+    .show-password-btn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary); 
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: transform 0.3s ease-in-out, color 0.2s ease;
+        z-index: 2; /* Asegura que el ojo esté sobre el input */
+    }
+    
+    .show-password-btn:hover {
+        color: var(--text-primary);
+    }
+    
+    .rotate-icon {
+        transform: translateY(-50%) rotate(180deg);
+    }
+    
+    /* Mensajes de Error */
+    .alert-danger {
+        background-color: rgba(255, 59, 48, 0.15);
+        border: 1px solid rgba(255, 59, 48, 0.4);
+        color: #ff453a;
+        text-align: left;
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+<div class="login-card">
+    <h2 class="lang-key" data-lang-key="login_title">Iniciar Sesión</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-danger" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group-input">
+            <label for="username" class="form-label lang-key" data-lang-key="username_label">Usuario</label>
+            <input type="text" class="form-control lang-key" id="username" name="username" placeholder="Tu nombre de usuario" data-lang-key="username_ph" required>
+        </div>
+
+        <div class="form-group-password"> 
+            <label for="password" class="form-label lang-key" data-lang-key="password_label">Contraseña</label>
+            <input type="password" class="form-control lang-key" id="password" name="password" placeholder="Tu contraseña secreta" data-lang-key="password_ph" required>
+            <i class="bi bi-eye-slash-fill show-password-btn" id="togglePassBtn" onclick="togglePassword()"></i> 
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 btn-theme lang-key" data-lang-key="login_btn">Entrar</button>
+    </form>
+</div>
+
+<script>
+    // La función togglePassword permanece igual y se definió en el código anterior
+    function togglePassword() {
+        const passInput = document.getElementById('password');
+        const btn = document.getElementById('togglePassBtn');
+        
+        if (passInput.type === 'password') {
+            passInput.type = 'text';
+            btn.classList.replace('bi-eye-slash-fill', 'bi-eye-fill');
+            btn.classList.add('rotate-icon');
+        } else {
+            passInput.type = 'password';
+            btn.classList.replace('bi-eye-fill', 'bi-eye-slash-fill');
+            btn.classList.remove('rotate-icon');
+        }
+    }
+</script>
+{% endblock %}

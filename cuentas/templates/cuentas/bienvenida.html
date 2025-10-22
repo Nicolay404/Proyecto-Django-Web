@@ -1,0 +1,119 @@
+{% extends "cuentas/base.html" %}
+
+{% block title %}Bienvenido{% endblock %}
+
+{% block content %}
+<style>
+    /* Estilos específicos para la tarjeta de bienvenida */
+    .welcome-card {
+        padding: 3.5rem;
+        max-width: 500px; /* Un poco más ancha para los widgets */
+    }
+
+    .welcome-card h4 {
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Estilo del Widget de Estado de Sesión */
+    .session-widget {
+        background: rgba(var(--bg-primary-r), var(--bg-primary-g), var(--bg-primary-b), 0.5); /* Fondo Glassmorphism más opaco */
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid var(--card-border);
+        border-radius: 15px;
+        padding: 1rem 1.5rem;
+        margin-top: 1rem;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.9rem;
+    }
+    
+    .status-icon {
+        color: #34c759; /* Apple Green */
+        font-size: 1.8rem;
+    }
+    
+    .session-details span {
+        display: block;
+        color: var(--text-primary);
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+    }
+    
+    .session-details small {
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+    }
+    
+</style>
+
+<div class="welcome-card themed-card">
+    <i class="bi bi-person-circle" style="font-size: 3rem; color: var(--apple-blue); margin-bottom: 1rem;"></i>
+    
+    <h4 id="welcome-message">¡Bienvenido, {{ usuario.username }}!</h4>
+    <p class="lang-key" data-lang-key="welcome_msg">Has iniciado sesión exitosamente en el sistema.</p>
+    
+    <hr class="gradient-divider">
+    
+    <div class="session-widget">
+        <div class="session-details">
+            <span class="lang-key" data-lang-key="session_status">Estado de Sesión</span>
+            
+            <small>
+                <i class="bi bi-clock"></i> 
+                <span class="lang-key" data-lang-key="last_login">Último inicio:</span> 
+                <strong id="logged-in-time" class="lang-key" data-lang-key="logged_in_at">Recién ahora</strong>
+            </small>
+            
+            <small>
+                <i class="bi bi-pc-display"></i> 
+                <span class="lang-key" data-lang-key="current_device">Dispositivo:</span> 
+                <strong id="current-device">Desktop / Unknown</strong>
+            </small>
+        </div>
+        
+        <div class="status-icon">
+            <i class="bi bi-lock-fill"></i>
+        </div>
+    </div>
+    <hr class="gradient-divider">
+
+    <a href="{% url 'logout' %}" class="btn btn-theme w-100 lang-key" data-lang-key="logout_link">Cerrar Sesión</a>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Llamada a la función base para el mensaje de bienvenida
+        window.updateWelcomeMessage("{{ usuario.username }}");
+        
+        // --- Lógica del Widget ---
+        function detectDevice() {
+            const ua = navigator.userAgent;
+            if (/Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
+                return 'Móvil / Tablet';
+            }
+            return 'Desktop / PC';
+        }
+        
+        // 1. Detección de Dispositivo
+        document.getElementById('current-device').textContent = detectDevice();
+        
+        // 2. Manejo de Idioma para el Widget (Sobrescribiendo applyLanguage)
+        // Necesitamos re-ejecutar applyLanguage para actualizar el título de Bienvenida
+        // y los textos del widget si el idioma cambia
+        const originalApplyLanguage = window.applyLanguage; 
+        window.applyLanguage = function(lang) {
+            originalApplyLanguage(lang); // Ejecutar la lógica de traducción base
+            window.updateWelcomeMessage("{{ usuario.username }}"); // Actualizar el mensaje de bienvenida
+            
+            // Simular la actualización de la hora de login con el texto traducido
+            document.getElementById('logged-in-time').textContent = window.translations[lang]['logged_in_at'];
+        };
+        
+        // Asegurar que se aplica al cargar la página si el idioma es diferente a ES
+        window.applyLanguage(localStorage.getItem('lang') || 'es');
+    });
+</script>
+{% endblock %}
